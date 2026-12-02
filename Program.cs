@@ -1,17 +1,15 @@
-using SmashFramework;
-using SDL3;
-using Color = System.Drawing.Color;
-using System.Runtime.InteropServices;
 using System.Numerics;
-using KatziDrip;
+using Katzi.Drip;
+using Katzi.Framework;
+using SDL3;
 
 string? filePath = null;
 
 if (args.Length > 0)
     filePath = args[0];
 
-Smash.Init();
-Drip.Load(Drip.DefaultThemeName);
+KatziFramework.Init();
+KatziDrip.Load(KatziDrip.DefaultThemeName);
 
 float zoom = 0.5f;
 float preferredZoom = 0.5f;
@@ -21,48 +19,47 @@ Vector2? dragStartPos = null;
 Vector2 cameraPosition = new();
 Vector2 preferredPosition = new();
 
-Window window = Window.Create("Katzi Viewer", 800, 600, SDL.WindowFlags.Resizable);
-Renderer renderer = new(window);
-renderer.SetVSyncEnabled(true);
+Window window = new("Katzi Viewer", 800, 600, WindowFlag.Resizable);
+Renderer renderer = new(window)
+{
+    Vsync = true,
+    BlendMode = BlendMode.Blend
+};
 
-Stream? embeddedStream = typeof(Program).Assembly.GetManifestResourceStream($"KatziViewer.Assets.LiberationMono-Regular.ttf");
-
-if (embeddedStream == null)
-    throw new Exception("Failed to load Font somehow wtf");
+Stream embeddedStream = typeof(Program).Assembly.GetManifestResourceStream($"KatziViewer.Assets.LiberationMono-Regular.ttf")
+                         ?? throw new Exception("Failed to load Font somehow wtf");
 
 Font font = AssetManager.LoadFont("Font", embeddedStream, renderer);
 
 Texture2D? texture = null;
 TryLoadTexture();
 
-ulong lastTime = SDL.GetPerformanceCounter();
+ulong lastTime = KatziFramework.PerformanceCounter;
 
 bool running = true;
 while (running)
 {
-    ulong currentTime = SDL.GetPerformanceCounter();
-    double deltaTime = (double)(currentTime - lastTime) / SDL.GetPerformanceFrequency();
+    ulong currentTime = KatziFramework.PerformanceCounter;
+    double deltaTime = (double)(currentTime - lastTime) / KatziFramework.PerformanceFrequency;
     lastTime = currentTime;
 
     Input.Update();
-    while (SDL.PollEvent(out SDL.Event e))
+    while (KatziFramework.PollEvent(out IEvent? e))
     {
-        if (e.Type == (uint)SDL.EventType.Quit)
+        switch (e)
         {
-            running = false;
-        }
+            case QuitEvent:
+                running = false;
+                break;
 
-        if (e.Type == (uint)SDL.EventType.DropFile)
-        {
-            string? path = Marshal.PtrToStringUTF8(e.Drop.Data);
-            if (path != null && File.Exists(path))
-            {
-                filePath = path;
-                TryLoadTexture();
-            }
+            case DropEvent dropEvent:
+                if (dropEvent.Data != null && File.Exists(dropEvent.Data))
+                {
+                    filePath = dropEvent.Data;
+                    TryLoadTexture();
+                }
+                break;
         }
-
-        Input.Event(e);
     }
 
     if (Input.ScrollWheelDelta != 0)
@@ -109,7 +106,7 @@ while (running)
         cameraPosition = MathHelper.LarpVector(cameraPosition, preferredPosition, 30 * (float)deltaTime);
     }
 
-    renderer.Clear(Drip.BaseColor.ToColor());
+    renderer.Clear(KatziDrip.BaseColor);
 
     if (texture != null)
     {
@@ -122,7 +119,7 @@ while (running)
         renderer.RenderTexture(texture, texturePosition, Color.White, scale);
 
         Rectangle rectangle = new(texturePosition, texture.Size * scale);
-        renderer.RenderRectangle(rectangle, Drip.PrimaryAccentColor.ToColor());
+        renderer.RenderRectangle(rectangle, KatziDrip.PrimaryAccentColor);
     }
     else
     {
@@ -133,11 +130,11 @@ while (running)
         renderer.RenderString(font, 24, text, Vector2.Round(textPosition), Color.White);
     }
 
-    renderer.RenderPresent();
+    renderer.Present();
 }
 
 AssetManager.Dispose();
-Smash.Quit();
+KatziFramework.Quit();
 
 void TryLoadTexture()
 {

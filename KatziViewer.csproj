@@ -12,10 +12,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="KatziDrip" Version="1.1.1" />
-    <PackageReference Include="SmashFramework" Version="2.2.0" />
+    <PackageReference Include="KatziFramework" Version="3.0.1" />
   </ItemGroup>
-
+  
   <ItemGroup>
     <EmbeddedResource Include="Assets/**/*" />
   </ItemGroup>

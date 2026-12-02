@@ -1,5 +1,5 @@
-pkgname=KatziViewer-git
-pkgver=2.1
+pkgname=KatziViewer
+pkgver=2.2
 pkgrel=1
 pkgdesc="A simple application for viewing images"
 arch=('x86_64')
@@ -7,10 +7,13 @@ url="https://github.com/KatziIndustries/KatziViewer"
 license=('MIT')
 depends=('sdl3' 'sdl3_image' 'sdl3_ttf')
 makedepends=('dotnet-sdk' 'git')
-source=("git+$url.git")
-sha256sums=('SKIP')
 
 build() {
+    wget https://github.com/KatziIndustries/KatziViewer/archive/refs/tags/KatziViewer-2.2.tar.gz
+    
+    mkdir "$srcdir/KatziViewer"
+    tar -xf "$srcdir/KatziViewer-2.2.tar.gz" -C "$srcdir/KatziViewer" --strip-components 1
+    
     cd "$srcdir/KatziViewer"
 
     dotnet restore --locked-mode
