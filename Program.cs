@@ -123,7 +123,7 @@ while (running)
     }
     else
     {
-        string text = "Drag and Drop Image here to View it :3 UwU";
+        string text = "Drag and drop an image here to view it :3 UwU";
 
         Vector2 textSize = font.MeasureString(text, 24);
         Vector2 textPosition = window.Size / 2 - textSize / 2 - cameraPosition;

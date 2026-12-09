@@ -5,15 +5,25 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
     <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
+    
     <PublishDir>publish</PublishDir>
     <ApplicationIcon>icon.ico</ApplicationIcon>
+
+    <DebugType>None</DebugType>
+    <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
 
   <ItemGroup>
+<<<<<<< HEAD
     <PackageReference Include="KatziFramework" Version="3.0.5" />
     <PackageReference Include="SdlPortable" Version="1.0.2" />
+=======
+    <PackageReference Include="KatziFramework" Version="3.0.6" />
+    <PackageReference Include="SdlPortable" Version="1.0.4" />
+>>>>>>> 708f58b (Fix stuff or something idk)
   </ItemGroup>
   
   <ItemGroup>
