@@ -17,13 +17,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-<<<<<<< HEAD
-    <PackageReference Include="KatziFramework" Version="3.0.5" />
-    <PackageReference Include="SdlPortable" Version="1.0.2" />
-=======
     <PackageReference Include="KatziFramework" Version="3.0.6" />
     <PackageReference Include="SdlPortable" Version="1.0.4" />
->>>>>>> 708f58b (Fix stuff or something idk)
   </ItemGroup>
   
   <ItemGroup>
