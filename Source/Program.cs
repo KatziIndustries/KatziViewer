@@ -205,9 +205,12 @@ internal static class Program
             case "text/uri-list":
                 Uri uri = new(reader.ReadToEnd());
                 QueueLoadImage(new FileStream(uri.AbsolutePath, FileMode.Open));
+                stream.Dispose();
+                SDL.CloseIO(io);
                 break;
 
             case var name when name.StartsWith("image"):
+                SDL.CloseIO(io);
                 QueueLoadImage(stream);
                 break;
 
