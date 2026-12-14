@@ -120,16 +120,7 @@ internal static class Program
 
             if (Input.IsKeyDown(Keycode.LeftCtrl) && Input.IsKeyPressed(Keycode.V))
             {
-                string[] wanteds = ["image/webp", "image/png", "image/jpeg", "image/bmp", "image/avif"];
-                foreach (string wanted in wanteds)
-                {
-                    if (!SDL.HasClipboardData(wanted))
-                        continue;
-
-                    nint mem = SDL.GetClipboardData(wanted, out nuint size);
-                    Stream stream = SDL.AsStream(SDL.IOFromConstMem(mem, size));
-                    QueueLoadImage(stream);
-                }
+                HandlePaste();
             }
 
             if (Tweener.Tick(deltaTime))
@@ -162,6 +153,9 @@ internal static class Program
     private static void QueueLoadImage(Stream stream)
     {
         _pendingImageLoad = stream;
+
+        _imageView.Image?.Dispose();
+
         _imageView.Image = new(AssetManager.Get<Texture2D>("KatziLoad"), false);
         _shouldRerender = true;
     }
@@ -173,9 +167,56 @@ internal static class Program
             var io = SDL.IOFromStream(_pendingImageLoad);
             nint textureHandle = new(SDL3.Image.LoadTextureIO(_renderer.Handle, io.Handle, true));
             _imageView.Image = new(new(textureHandle), true);
+
             _pendingImageLoad.Dispose();
             _pendingImageLoad = null;
             _shouldRerender = true;
         }
+    }
+
+    private static void HandlePaste()
+    {
+        string[]? availableMimeTypes = SDL.GetClipboardMimeTypes(out _);
+
+        if (availableMimeTypes == null)
+            return;
+
+        string[] wanteds = ["text/uri-list", "image/webp", "image/png", "image/jpeg", "image/avif", "image/bmp"];
+
+        string? mime = availableMimeTypes.FirstOrDefault(wanteds.Contains);
+        if (mime == null)
+        {
+            //foreach (string availabel in availableMimeTypes)
+            //    Console.WriteLine(availabel);
+
+            return;
+        }
+
+
+        nint data = SDL.GetClipboardData(mime, out nuint size);
+        var io = SDL.IOFromConstMem(data, size);
+
+        Stream stream = SDL.AsStream(io);
+
+        StreamReader reader = new(stream);
+
+        switch (mime)
+        {
+            case "text/uri-list":
+                Uri uri = new(reader.ReadToEnd());
+                QueueLoadImage(new FileStream(uri.AbsolutePath, FileMode.Open));
+                break;
+
+            case var name when name.StartsWith("image"):
+                QueueLoadImage(stream);
+                break;
+
+            default:
+                Console.WriteLine(mime);
+                break;
+        }
+
+        reader.Dispose();
+        SDL.Free(data);
     }
 }
