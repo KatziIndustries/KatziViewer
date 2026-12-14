@@ -118,6 +118,20 @@ internal static class Program
                 dragStartPos = null;
             }
 
+            if (Input.IsKeyDown(Keycode.LeftCtrl) && Input.IsKeyPressed(Keycode.V))
+            {
+                string[] wanteds = ["image/webp", "image/png", "image/jpeg", "image/bmp", "image/avif"];
+                foreach (string wanted in wanteds)
+                {
+                    if (!SDL.HasClipboardData(wanted))
+                        continue;
+
+                    nint mem = SDL.GetClipboardData(wanted, out nuint size);
+                    Stream stream = SDL.AsStream(SDL.IOFromConstMem(mem, size));
+                    QueueLoadImage(stream);
+                }
+            }
+
             if (Tweener.Tick(deltaTime))
                 _shouldRerender = true;
 
