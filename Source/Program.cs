@@ -16,7 +16,7 @@ internal static class Program
 
     private static bool _shouldRerender = false;
 
-    private static Stream? _pendingImageStream = null;
+    private static Stream? _pendingImageLoad = null;
 
     private static void Main(string[] args)
     {
@@ -36,25 +36,17 @@ internal static class Program
             BlendMode = BlendMode.Blend,
         };
 
-        using (Stream embeddedStream = typeof(Program).Assembly.GetManifestResourceStream($"KatziViewer.Assets.LiberationMono-Regular.ttf")!)
-        {
-            _font = AssetManager.LoadFont("Font", embeddedStream, _renderer);
-        }
+        AssetLoader.Load(_renderer);
+        _font = AssetManager.Get<Font>("Font");
 
         _imageView = new(_window.Width, _window.Height, 0.5f);
 
         if (filePath != null)
-            LoadImage(new FileStream(filePath, FileMode.Open));
-
-
-        _imageView.OnStateChanged += (_, _) =>
-        {
-            _shouldRerender = true;
-        };
+            QueueLoadImage(new FileStream(filePath, FileMode.Open));
 
         ulong lastTime = KatziFramework.PerformanceCounter;
 
-        Render();
+        _shouldRerender = true;
 
         bool running = true;
         while (running)
@@ -74,14 +66,14 @@ internal static class Program
 
                     case DropEvent dropEvent:
                         if (dropEvent.Data != null && File.Exists(dropEvent.Data))
-                            LoadImage(new FileStream(dropEvent.Data, FileMode.Open));
+                            QueueLoadImage(new FileStream(dropEvent.Data, FileMode.Open));
                         break;
 
                     case WindowEvent windowEvent:
                         if (windowEvent.Type == EventType.WindowResized)
                         {
                             _imageView.Size = _window.Size;
-                            Render();
+                            _shouldRerender = true;
                         }
                         break;
                 }
@@ -119,7 +111,7 @@ internal static class Program
                 dragStartPos = Input.MousePosition - (_window.Size / 2) + _imageView.ImageOffset;
 
                 if (difference != Vector2.Zero)
-                    Render();
+                    _shouldRerender = true;
             }
             else
             {
@@ -127,11 +119,12 @@ internal static class Program
             }
 
             if (Tweener.Tick(deltaTime))
-                Render();
+                _shouldRerender = true;
 
             if (_shouldRerender)
             {
                 _shouldRerender = false;
+
                 _renderer.Clear(KatziDrip.BaseColor);
                 _imageView.Render(_renderer, _font);
                 _renderer.Present();
@@ -139,16 +132,8 @@ internal static class Program
                 //Console.WriteLine($"Rerender {KatziFramework.PerformanceCounter}");
             }
 
-            if (_pendingImageStream != null)
-            {
-                _imageView.LoadImage(_renderer, _pendingImageStream);
-
-                _pendingImageStream.Dispose();
-                _pendingImageStream = null;
-
-                _imageView.PreferredZoom = 0.5f;
-                _imageView.PreferredImageOffset = Vector2.Zero;
-            }
+            if (_pendingImageLoad != null)
+                LoadPendingImage();
 
             int sleepTime = (int)(TARGET_UPDATES_PER_SECOND - deltaTime);
 
@@ -160,15 +145,23 @@ internal static class Program
         KatziFramework.Quit();
     }
 
-    private static void LoadImage(Stream stream)
+    private static void QueueLoadImage(Stream stream)
     {
-        _imageView.ImageState = ImageView.State.Loading;
-        _pendingImageStream = stream;
-        Render();
+        _pendingImageLoad = stream;
+        _imageView.Image = new(AssetManager.Get<Texture2D>("KatziLoad"), false);
+        _shouldRerender = true;
     }
 
-    private static void Render()
+    private static void LoadPendingImage()
     {
-        _shouldRerender = true;
+        if (_pendingImageLoad != null)
+        {
+            var io = SDL.IOFromStream(_pendingImageLoad);
+            nint textureHandle = new(SDL3.Image.LoadTextureIO(_renderer.Handle, io.Handle, true));
+            _imageView.Image = new(new(textureHandle), true);
+            _pendingImageLoad.Dispose();
+            _pendingImageLoad = null;
+            _shouldRerender = true;
+        }
     }
 }

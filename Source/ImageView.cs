@@ -1,7 +1,6 @@
 using System.Numerics;
 using Katzi.Drip;
 using Katzi.Framework;
-using SDL3;
 
 public class ImageView : ITween
 {
@@ -32,16 +31,7 @@ public class ImageView : ITween
     public float Zoom { get; private set; }
     public float PreferredZoom;
 
-    public Texture2D? Image { get; private set; }
-
-    private State _imageState = State.Empty;
-    public State ImageState
-    {
-        get => _imageState;
-        set { _imageState = value; OnStateChanged?.Invoke(this, _imageState); }
-    }
-
-    public event EventHandler<State>? OnStateChanged;
+    public Image? Image;
 
     public ImageView(float width, float height, float initialZoom)
     {
@@ -56,10 +46,9 @@ public class ImageView : ITween
 
     public void Render(Renderer renderer, Font font)
     {
-        if (Image == null || ImageState == State.Loading)
+        if (Image == null)
         {
-            string text = ImageState == State.Empty ? "Drag and drop an image here to view it :3 UwU"
-                                                    : "Loading image...";
+            string text = "Drag and drop an image here to view it :3 UwU";
 
             Vector2 textSize = font.MeasureString(text, 24);
             Vector2 textPosition = Size / 2 - textSize / 2;
@@ -68,30 +57,22 @@ public class ImageView : ITween
             return;
         }
 
-        if (Image != null && ImageState == State.Showing)
+        if (Image != null)
         {
-            float scaleX = Width / (Image.Width / Zoom);
-            float scaleY = Height / (Image.Height / Zoom);
+            float scaleX = Width / (Image.Texture.Width / Zoom);
+            float scaleY = Height / (Image.Texture.Height / Zoom);
 
             float scale = Math.Min(scaleX, scaleY);
 
-            Vector2 texturePosition = Size / 2 - (Image.Size / 2 * scale) - ImageOffset;
-            renderer.RenderTexture(Image, texturePosition, Color.White, scale);
+            Vector2 texturePosition = Size / 2 - (Image.Texture.Size / 2 * scale) - ImageOffset;
+            renderer.RenderTexture(Image.Texture, texturePosition, Color.White, scale);
 
-            Rectangle rectangle = new(texturePosition, Image.Size * scale);
-            renderer.RenderRectangle(rectangle, KatziDrip.PrimaryAccentColor);
+            if (Image.DrawOutline)
+            {
+                Rectangle rectangle = new(texturePosition, Image.Texture.Size * scale);
+                renderer.RenderRectangle(rectangle, KatziDrip.PrimaryAccentColor);
+            }
         }
-    }
-
-    public void LoadImage(Renderer renderer, Stream stream)
-    {
-        ImageState = State.Loading;
-
-        var io = SDL.IOFromStream(stream);
-        Image = new(SDL3.Image.LoadTextureIO(renderer.Handle, io.Handle, true));
-        stream.Dispose();
-
-        ImageState = State.Showing;
     }
 
     public bool Tween(double deltaTime)
@@ -141,12 +122,5 @@ public class ImageView : ITween
         }
 
         return true;
-    }
-
-    public enum State
-    {
-        Empty,
-        Loading,
-        Showing
     }
 }
