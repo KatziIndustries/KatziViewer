@@ -18,10 +18,8 @@ public static class ClipboardHelper
         nint data = SDL.GetClipboardData(mime, out nuint size);
         var io = SDL.IOFromConstMem(data, size);
 
-        //SDL.Free(data);
-
         Stream stream = SDL.AsStream(io);
-        using StreamReader reader = new(stream);
+        StreamReader reader = new(stream);
 
         switch (mime)
         {
@@ -35,8 +33,6 @@ public static class ClipboardHelper
 
             default:
                 return null;
-
-
         }
     }
 }

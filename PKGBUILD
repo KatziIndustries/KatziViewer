@@ -1,5 +1,5 @@
 pkgname=KatziViewer
-pkgver=2.3
+pkgver=2.4
 pkgrel=1
 pkgdesc="A simple application for viewing images"
 arch=('x86_64')
@@ -9,10 +9,10 @@ depends=('sdl3' 'sdl3_image' 'sdl3_ttf')
 makedepends=('dotnet-sdk' 'git')
 
 build() {
-    wget https://github.com/KatziIndustries/KatziViewer/archive/refs/tags/KatziViewer-2.3.tar.gz
+    wget https://github.com/KatziIndustries/KatziViewer/archive/refs/tags/KatziViewer-$(pkgver).tar.gz
     
     mkdir "$srcdir/KatziViewer"
-    tar -xf "$srcdir/KatziViewer-2.3.tar.gz" -C "$srcdir/KatziViewer" --strip-components 1
+    tar -xf "$srcdir/KatziViewer-$(pkgver).tar.gz" -C "$srcdir/KatziViewer" --strip-components 1
     
     cd "$srcdir/KatziViewer"
 
