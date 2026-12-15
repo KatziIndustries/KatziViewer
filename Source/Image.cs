@@ -1,4 +1,4 @@
-using Katzi.Framework;
+using SmashFramework;
 
 public class Image(Texture2D texture, bool drawOutline) : IDisposable
 {

@@ -15,14 +15,14 @@
     <DebugType>None</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="KatziFramework" Version="3.0.6" />
-    <PackageReference Include="SdlPortable" Version="1.0.4" />
-  </ItemGroup>
   
   <ItemGroup>
     <EmbeddedResource Include="Assets/**/*" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <PackageReference Include="KatziDrip" Version="1.1.4" />
+    <PackageReference Include="SmashFramework" Version="3.0.6" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
 using System.Numerics;
 using Katzi.Drip;
-using Katzi.Framework;
+using SmashFramework;
 using SDL3;
 
 internal static class Program
@@ -13,10 +13,7 @@ internal static class Program
     private static Font _font = null!;
 
     private static ImageView _imageView = null!;
-
     private static bool _shouldRerender = false;
-
-    private static Stream? _pendingImageLoad = null;
 
     private static void Main(string[] args)
     {
@@ -25,7 +22,7 @@ internal static class Program
         if (args.Length > 0)
             filePath = args[0];
 
-        KatziFramework.Init();
+        Smash.Init();
         KatziDrip.Load(KatziDrip.DefaultThemeName);
 
         Vector2? dragStartPos = null;
@@ -42,21 +39,21 @@ internal static class Program
         _imageView = new(_window.Width, _window.Height, 0.5f);
 
         if (filePath != null)
-            QueueLoadImage(new FileStream(filePath, FileMode.Open));
+            LoadImage(new FileStream(filePath, FileMode.Open));
 
-        ulong lastTime = KatziFramework.PerformanceCounter;
+        ulong lastTime = Smash.PerformanceCounter;
 
         _shouldRerender = true;
 
         bool running = true;
         while (running)
         {
-            ulong currentTime = KatziFramework.PerformanceCounter;
-            double deltaTime = (double)(currentTime - lastTime) / KatziFramework.PerformanceFrequency;
+            ulong currentTime = Smash.PerformanceCounter;
+            double deltaTime = (double)(currentTime - lastTime) / Smash.PerformanceFrequency;
             lastTime = currentTime;
 
             Input.Update();
-            while (KatziFramework.PollEvent(out IEvent? e))
+            while (Smash.PollEvent(out IEvent? e))
             {
                 switch (e)
                 {
@@ -66,7 +63,7 @@ internal static class Program
 
                     case DropEvent dropEvent:
                         if (dropEvent.Data != null && File.Exists(dropEvent.Data))
-                            QueueLoadImage(new FileStream(dropEvent.Data, FileMode.Open));
+                            LoadImage(new FileStream(dropEvent.Data, FileMode.Open));
                         break;
 
                     case WindowEvent windowEvent:
@@ -103,12 +100,12 @@ internal static class Program
 
                 if (dragStartPos.HasValue)
                 {
-                    difference = dragStartPos.Value - (Input.MousePosition - (_window.Size / 2) + _imageView.ImageOffset);
-                    _imageView.ImageOffset += difference;
-                    _imageView.PreferredImageOffset = _imageView.ImageOffset;
+                    difference = dragStartPos.Value - (Input.MousePosition - (_window.Size / 2) + _imageView.CameraPosition);
+                    _imageView.CameraPosition += difference;
+                    _imageView.PreferredImageOffset = _imageView.CameraPosition;
                 }
 
-                dragStartPos = Input.MousePosition - (_window.Size / 2) + _imageView.ImageOffset;
+                dragStartPos = Input.MousePosition - (_window.Size / 2) + _imageView.CameraPosition;
 
                 if (difference != Vector2.Zero)
                     _shouldRerender = true;
@@ -120,7 +117,9 @@ internal static class Program
 
             if (Input.IsKeyDown(Keycode.LeftCtrl) && Input.IsKeyPressed(Keycode.V))
             {
-                HandlePaste();
+                Stream? stream = ClipboardHelper.GetImageStream();
+                if (stream != null)
+                    LoadImage(stream);
             }
 
             if (Tweener.Tick(deltaTime))
@@ -129,16 +128,10 @@ internal static class Program
             if (_shouldRerender)
             {
                 _shouldRerender = false;
-
-                _renderer.Clear(KatziDrip.BaseColor);
-                _imageView.Render(_renderer, _font);
-                _renderer.Present();
+                Rerender();
 
                 //Console.WriteLine($"Rerender {KatziFramework.PerformanceCounter}");
             }
-
-            if (_pendingImageLoad != null)
-                LoadPendingImage();
 
             int sleepTime = (int)(TARGET_UPDATES_PER_SECOND - deltaTime);
 
@@ -147,79 +140,27 @@ internal static class Program
         }
 
         AssetManager.Dispose();
-        KatziFramework.Quit();
+        Smash.Quit();
     }
 
-    private static void QueueLoadImage(Stream stream)
+    private static void LoadImage(Stream stream)
     {
-        _pendingImageLoad = stream;
-
         _imageView.Image?.Dispose();
 
         _imageView.Image = new(AssetManager.Get<Texture2D>("KatziLoad"), false);
-        _shouldRerender = true;
-    }
+        Rerender();
 
-    private static void LoadPendingImage()
-    {
-        if (_pendingImageLoad != null)
+        using (stream)
         {
-            var io = SDL.IOFromStream(_pendingImageLoad);
-            nint textureHandle = new(SDL3.Image.LoadTextureIO(_renderer.Handle, io.Handle, true));
-            _imageView.Image = new(new(textureHandle), true);
-
-            _pendingImageLoad.Dispose();
-            _pendingImageLoad = null;
+            _imageView.Image = new(new(stream, _renderer), true);
             _shouldRerender = true;
         }
     }
 
-    private static void HandlePaste()
+    private static void Rerender()
     {
-        string[]? availableMimeTypes = SDL.GetClipboardMimeTypes(out _);
-
-        if (availableMimeTypes == null)
-            return;
-
-        string[] wanteds = ["text/uri-list", "image/webp", "image/png", "image/jpeg", "image/avif", "image/bmp"];
-
-        string? mime = availableMimeTypes.FirstOrDefault(wanteds.Contains);
-        if (mime == null)
-        {
-            //foreach (string availabel in availableMimeTypes)
-            //    Console.WriteLine(availabel);
-
-            return;
-        }
-
-
-        nint data = SDL.GetClipboardData(mime, out nuint size);
-        var io = SDL.IOFromConstMem(data, size);
-
-        Stream stream = SDL.AsStream(io);
-
-        StreamReader reader = new(stream);
-
-        switch (mime)
-        {
-            case "text/uri-list":
-                Uri uri = new(reader.ReadToEnd());
-                QueueLoadImage(new FileStream(uri.AbsolutePath, FileMode.Open));
-                stream.Dispose();
-                SDL.CloseIO(io);
-                break;
-
-            case var name when name.StartsWith("image"):
-                SDL.CloseIO(io);
-                QueueLoadImage(stream);
-                break;
-
-            default:
-                Console.WriteLine(mime);
-                break;
-        }
-
-        reader.Dispose();
-        SDL.Free(data);
+        _renderer.Clear(KatziDrip.BaseColor);
+        _imageView.Render(_renderer, _font);
+        _renderer.Present();
     }
 }

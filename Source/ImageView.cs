@@ -1,6 +1,6 @@
 using System.Numerics;
 using Katzi.Drip;
-using Katzi.Framework;
+using SmashFramework;
 
 public class ImageView : ITween
 {
@@ -12,12 +12,12 @@ public class ImageView : ITween
         set { Width = value.X; Height = value.Y; }
     }
 
-    public float ImageOffsetX;
-    public float ImageOffsetY;
-    public Vector2 ImageOffset
+    public float CameraX;
+    public float CameraY;
+    public Vector2 CameraPosition
     {
-        get => new(ImageOffsetX, ImageOffsetY);
-        set { ImageOffsetX = value.X; ImageOffsetY = value.Y; }
+        get => new(CameraX, CameraY);
+        set { CameraX = value.X; CameraY = value.Y; }
     }
 
     public float PreferredImageOffsetX;
@@ -64,7 +64,7 @@ public class ImageView : ITween
 
             float scale = Math.Min(scaleX, scaleY);
 
-            Vector2 texturePosition = Size / 2 - (Image.Texture.Size / 2 * scale) - ImageOffset;
+            Vector2 texturePosition = Size / 2 - (Image.Texture.Size / 2 * scale) - CameraPosition;
             renderer.RenderTexture(Image.Texture, texturePosition, Color.White, scale);
 
             if (Image.DrawOutline)
@@ -90,17 +90,17 @@ public class ImageView : ITween
 
     private bool InterpolateOffset(double deltaTime)
     {
-        if (ImageOffset == PreferredImageOffset)
+        if (CameraPosition == PreferredImageOffset)
             return false;
 
         float t = 1f - MathF.Exp(-30f * (float)deltaTime);
-        ImageOffset = MathHelper.LarpVector(ImageOffset, PreferredImageOffset, t);
+        CameraPosition = MathHelper.LarpVector(CameraPosition, PreferredImageOffset, t);
 
-        float difference = Vector2.Distance(ImageOffset, PreferredImageOffset);
+        float difference = Vector2.Distance(CameraPosition, PreferredImageOffset);
 
         if (difference < 0.00001f)
         {
-            ImageOffset = PreferredImageOffset;
+            CameraPosition = PreferredImageOffset;
         }
 
         return true;

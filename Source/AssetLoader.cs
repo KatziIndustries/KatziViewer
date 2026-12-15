@@ -1,5 +1,5 @@
 using System.Reflection;
-using Katzi.Framework;
+using SmashFramework;
 
 public static class AssetLoader
 {
