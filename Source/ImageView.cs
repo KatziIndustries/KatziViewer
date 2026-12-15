@@ -103,6 +103,7 @@ public class ImageView : ITween
     public void SetCameraPositionImmediate(Vector2 position)
     {
         _cameraPosition = position;
+        _preferredCameraPosition = position;
     }
 
     public void Reset()
