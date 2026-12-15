@@ -12,24 +12,44 @@ public class ImageView : ITween
         set { Width = value.X; Height = value.Y; }
     }
 
-    public float CameraX;
-    public float CameraY;
-    public Vector2 CameraPosition
+    private float _cameraX;
+    private float _cameraY;
+    private Vector2 _cameraPosition
     {
-        get => new(CameraX, CameraY);
-        set { CameraX = value.X; CameraY = value.Y; }
+        get => new(_cameraX, _cameraY);
+        set { _cameraX = value.X; _cameraY = value.Y; }
     }
 
-    public float PreferredImageOffsetX;
-    public float PreferredImageOffsetY;
-    public Vector2 PreferredImageOffset
+    public float CameraX
     {
-        get => new(PreferredImageOffsetX, PreferredImageOffsetY);
-        set { PreferredImageOffsetX = value.X; PreferredImageOffsetY = value.Y; }
+        get => _cameraX;
+        set { _preferredCameraX = value; }
+    }
+
+    public float CameraY
+    {
+        get => _cameraY;
+        set { _preferredCameraY = value; }
+    }
+
+    public Vector2 CameraPosition
+    {
+        get => _cameraPosition;
+        set { _preferredCameraX = value.X; _preferredCameraY = value.Y; }
+    }
+
+    private float _preferredCameraX;
+    private float _preferredCameraY;
+    private Vector2 _preferredCameraPosition
+    {
+        get => new(_preferredCameraX, _preferredCameraY);
+        set { _preferredCameraX = value.X; _preferredCameraY = value.Y; }
     }
 
     public float Zoom { get; private set; }
     public float PreferredZoom;
+
+    private readonly float _initialZoom;
 
     public Image? Image;
 
@@ -40,6 +60,8 @@ public class ImageView : ITween
 
         Zoom = initialZoom;
         PreferredZoom = initialZoom;
+
+        _initialZoom = initialZoom;
 
         Tweener.Register(this);
     }
@@ -75,6 +97,18 @@ public class ImageView : ITween
         }
     }
 
+
+    public void SetCameraPositionImmediate(Vector2 position)
+    {
+        _cameraPosition = position;
+    }
+
+    public void Reset()
+    {
+        CameraPosition = Vector2.Zero;
+        Zoom = _initialZoom;
+    }
+
     public bool Tween(double deltaTime)
     {
         bool redraw = false;
@@ -90,17 +124,17 @@ public class ImageView : ITween
 
     private bool InterpolateOffset(double deltaTime)
     {
-        if (CameraPosition == PreferredImageOffset)
+        if (CameraPosition == _preferredCameraPosition)
             return false;
 
         float t = 1f - MathF.Exp(-30f * (float)deltaTime);
-        CameraPosition = MathHelper.LarpVector(CameraPosition, PreferredImageOffset, t);
+        _cameraPosition = MathHelper.LarpVector(CameraPosition, _preferredCameraPosition, t);
 
-        float difference = Vector2.Distance(CameraPosition, PreferredImageOffset);
+        float difference = Vector2.Distance(_cameraPosition, _preferredCameraPosition);
 
         if (difference < 0.00001f)
         {
-            CameraPosition = PreferredImageOffset;
+            _cameraPosition = _preferredCameraPosition;
         }
 
         return true;

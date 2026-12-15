@@ -43,7 +43,7 @@ internal static class Program
 
         ulong lastTime = Smash.PerformanceCounter;
 
-        _shouldRerender = true;
+        Rerender();
 
         bool running = true;
         while (running)
@@ -85,14 +85,11 @@ internal static class Program
                 _imageView.PreferredZoom *= MathF.Pow(1.2f, Input.ScrollWheelDelta);
 
                 float ratio = _imageView.PreferredZoom / oldZoom;
-                _imageView.PreferredImageOffset = _imageView.PreferredImageOffset * ratio + mouseFromCenter * (ratio - 1);
+                _imageView.CameraPosition = _imageView.CameraPosition * ratio + mouseFromCenter * (ratio - 1);
             }
 
             if (Input.IsMiddleMousePressed())
-            {
-                _imageView.PreferredZoom = 0.5f;
-                _imageView.PreferredImageOffset = Vector2.Zero;
-            }
+                _imageView.Reset();
 
             if (Input.IsLeftMouseDown())
             {
@@ -101,8 +98,7 @@ internal static class Program
                 if (dragStartPos.HasValue)
                 {
                     difference = dragStartPos.Value - (Input.MousePosition - (_window.Size / 2) + _imageView.CameraPosition);
-                    _imageView.CameraPosition += difference;
-                    _imageView.PreferredImageOffset = _imageView.CameraPosition;
+                    _imageView.SetCameraPositionImmediate(_imageView.CameraPosition + difference);
                 }
 
                 dragStartPos = Input.MousePosition - (_window.Size / 2) + _imageView.CameraPosition;
