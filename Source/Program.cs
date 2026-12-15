@@ -1,7 +1,7 @@
 using System.Numerics;
 using Katzi.Drip;
-using SmashFramework;
 using SDL3;
+using SmashFramework;
 
 internal static class Program
 {
@@ -22,7 +22,7 @@ internal static class Program
         if (args.Length > 0)
             filePath = args[0];
 
-        Smash.Init();
+        Smash.Init(Addons.Text);
         KatziDrip.Load(KatziDrip.DefaultThemeName);
 
         Vector2? dragStartPos = null;
@@ -31,6 +31,7 @@ internal static class Program
         _renderer = new(_window)
         {
             BlendMode = BlendMode.Blend,
+            Vsync = true
         };
 
         AssetLoader.Load(_renderer);
@@ -52,7 +53,7 @@ internal static class Program
             double deltaTime = (double)(currentTime - lastTime) / Smash.PerformanceFrequency;
             lastTime = currentTime;
 
-            Input.Update();
+            Smash.Update();
             while (Smash.PollEvent(out IEvent? e))
             {
                 switch (e)
@@ -68,10 +69,11 @@ internal static class Program
 
                     case WindowEvent windowEvent:
                         if (windowEvent.Type == EventType.WindowResized)
-                        {
                             _imageView.Size = _window.Size;
+
+                        if (windowEvent.Type == EventType.WindowExposed)
                             _shouldRerender = true;
-                        }
+
                         break;
                 }
             }
@@ -125,8 +127,6 @@ internal static class Program
             {
                 _shouldRerender = false;
                 Rerender();
-
-                //Console.WriteLine($"Rerender {KatziFramework.PerformanceCounter}");
             }
 
             int sleepTime = (int)(TARGET_UPDATES_PER_SECOND - deltaTime);
