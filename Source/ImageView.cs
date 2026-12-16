@@ -133,15 +133,17 @@ public class ImageView : ITween
 
     private bool InterpolateOffset(double deltaTime)
     {
-        if (CameraPosition == _preferredCameraPosition)
+        if (_cameraPosition == _preferredCameraPosition)
             return false;
 
+        Console.WriteLine("offset");
+
         float t = 1f - MathF.Exp(-30f * (float)deltaTime);
-        _cameraPosition = MathHelper.LarpVector(CameraPosition, _preferredCameraPosition, t);
+        _cameraPosition = MathHelper.LarpVector(_cameraPosition, _preferredCameraPosition, t);
 
         float difference = Vector2.Distance(_cameraPosition, _preferredCameraPosition);
 
-        if (difference < 0.00001f)
+        if (difference < 0.001f)
         {
             _cameraPosition = _preferredCameraPosition;
         }

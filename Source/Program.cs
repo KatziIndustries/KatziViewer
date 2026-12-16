@@ -4,7 +4,7 @@ using SmashFramework;
 
 internal static class Program
 {
-    private const string VERSION = "2.4.2";
+    private const string VERSION = "2.4.3";
 
     private const double TARGET_UPDATES_PER_SECOND = 1000.0 / 500.0;
 
@@ -167,6 +167,8 @@ internal static class Program
 
     private static void Rerender()
     {
+        Console.WriteLine($"Render {Smash.PerformanceCounter}");
+
         _renderer.Clear(KatziDrip.BaseColor);
         _imageView.Render(_renderer, _font);
         _renderer.Present();
