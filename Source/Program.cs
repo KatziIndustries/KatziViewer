@@ -4,7 +4,7 @@ using SmashFramework;
 
 internal static class Program
 {
-    private const string VERSION = "2.4.4";
+    private const string VERSION = "2.4.5";
 
     private const double TARGET_UPDATES_PER_SECOND = 1000.0 / 500.0;
 

@@ -136,8 +136,6 @@ public class ImageView : ITween
         if (_cameraPosition == _preferredCameraPosition)
             return false;
 
-        Console.WriteLine("offset");
-
         float t = 1f - MathF.Exp(-30f * (float)deltaTime);
         _cameraPosition = MathHelper.LarpVector(_cameraPosition, _preferredCameraPosition, t);
 
