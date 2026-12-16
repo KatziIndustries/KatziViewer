@@ -1,5 +1,6 @@
 using System.Numerics;
 using Katzi.Drip;
+using SDL3;
 using SmashFramework;
 
 internal static class Program
@@ -86,6 +87,11 @@ internal static class Program
 
                         break;
                 }
+            }
+
+            if (Input.IsKeyPressed(Keycode.F11))
+            {
+                SDL.SetWindowFullscreen(_window.Handle, (SDL.GetWindowFlags(_window.Handle) & SDL.WindowFlags.Fullscreen) == 0);
             }
 
             if (Input.ScrollWheelDelta != 0)
