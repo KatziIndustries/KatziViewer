@@ -4,6 +4,8 @@ using SmashFramework;
 
 internal static class Program
 {
+    private const string VERSION = "2.4.2";
+
     private const double TARGET_UPDATES_PER_SECOND = 1000.0 / 500.0;
 
     private static Renderer _renderer = null!;
@@ -16,6 +18,14 @@ internal static class Program
 
     private static void Main(string[] args)
     {
+        if (args.Length > 0)
+            if (args[0] == "-v" || args[0] == "--version")
+            {
+                Console.WriteLine(VERSION);
+                return;
+            }
+
+
         string? filePath = null;
 
         if (args.Length > 0)
@@ -153,8 +163,6 @@ internal static class Program
             _imageView.Image = new(new(stream, _renderer), true);
             _shouldRerender = true;
         }
-
-        _imageView.Reset();
     }
 
     private static void Rerender()
