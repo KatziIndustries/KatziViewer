@@ -50,7 +50,13 @@ public class ImageView : ITween
     }
 
     public float Zoom { get; private set; }
-    public float PreferredZoom;
+
+    private float _preferredZoom;
+    public float PreferredZoom
+    {
+        get => _preferredZoom;
+        set { _preferredZoom = Math.Max(value, 0.001f); }
+    }
 
     private readonly float _initialZoom;
 
@@ -102,14 +108,14 @@ public class ImageView : ITween
 
     public void SetCameraPositionImmediate(Vector2 position)
     {
-        _cameraPosition = position;
         _preferredCameraPosition = position;
+        _cameraPosition = position;
     }
 
     public void Reset()
     {
         CameraPosition = Vector2.Zero;
-        Zoom = _initialZoom;
+        PreferredZoom = _initialZoom;
     }
 
     public bool Tween(double deltaTime)
@@ -153,7 +159,7 @@ public class ImageView : ITween
 
         float difference = Math.Max(Zoom, PreferredZoom) - Math.Min(Zoom, PreferredZoom);
 
-        if (difference < 0.00001f)
+        if (difference < 0.0001f)
         {
             Zoom = PreferredZoom;
         }

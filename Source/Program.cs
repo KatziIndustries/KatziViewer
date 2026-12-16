@@ -1,6 +1,5 @@
 using System.Numerics;
 using Katzi.Drip;
-using SDL3;
 using SmashFramework;
 
 internal static class Program
@@ -37,7 +36,7 @@ internal static class Program
         AssetLoader.Load(_renderer);
         _font = AssetManager.Get<Font>("Font");
 
-        _imageView = new(_window.Width, _window.Height, 0.5f);
+        _imageView = new(_window.Width, _window.Height, 0.75f);
 
         if (filePath != null)
             LoadImage(new FileStream(filePath, FileMode.Open));
@@ -64,7 +63,9 @@ internal static class Program
 
                     case DropEvent dropEvent:
                         if (dropEvent.Data != null && File.Exists(dropEvent.Data))
+                        {
                             LoadImage(new FileStream(dropEvent.Data, FileMode.Open));
+                        }
                         break;
 
                     case WindowEvent windowEvent:
@@ -82,11 +83,11 @@ internal static class Program
             {
                 Vector2 mouseFromCenter = Input.MousePosition - _imageView.Size / 2;
 
-                float oldZoom = _imageView.PreferredZoom;
+                float newZoom = _imageView.PreferredZoom * MathF.Pow(1.2f, Input.ScrollWheelDelta);
+                _imageView.PreferredZoom = newZoom;
 
-                _imageView.PreferredZoom *= MathF.Pow(1.2f, Input.ScrollWheelDelta);
+                float ratio = _imageView.PreferredZoom / _imageView.Zoom;
 
-                float ratio = _imageView.PreferredZoom / oldZoom;
                 _imageView.CameraPosition = _imageView.CameraPosition * ratio + mouseFromCenter * (ratio - 1);
             }
 
@@ -116,6 +117,7 @@ internal static class Program
             if (Input.IsKeyDown(Keycode.LeftCtrl) && Input.IsKeyPressed(Keycode.V))
             {
                 Stream? stream = ClipboardHelper.GetImageStream();
+
                 if (stream != null)
                     LoadImage(stream);
             }
@@ -151,6 +153,8 @@ internal static class Program
             _imageView.Image = new(new(stream, _renderer), true);
             _shouldRerender = true;
         }
+
+        _imageView.Reset();
     }
 
     private static void Rerender()
