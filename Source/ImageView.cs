@@ -6,7 +6,6 @@ using SmashFramework;
 public class ImageView : ITween
 {
     public const string PLACEHOLDER_TEXT = "Drag and drop an image here to view it :3 UwU";
-    private Vector2? _placeholderTextSize = null;
 
     public float Width;
     public float Height;
@@ -80,11 +79,10 @@ public class ImageView : ITween
     {
         if (Image == null)
         {
-            if (!_placeholderTextSize.HasValue)
-                _placeholderTextSize = Vector2.Round(font.MeasureString(PLACEHOLDER_TEXT, 24));
+            Vector2 placeHolderTextSize = Vector2.Round(font.MeasureString(PLACEHOLDER_TEXT, Program.TextScale));
 
-            Vector2 placeHolderTextPosition = Vector2.Round(Size / 2 - _placeholderTextSize.Value / 2);
-            renderer.RenderString(font, 24, PLACEHOLDER_TEXT, placeHolderTextPosition, Color.White);
+            Vector2 placeHolderTextPosition = Vector2.Round(Size / 2 - placeHolderTextSize / 2);
+            renderer.RenderString(font, PLACEHOLDER_TEXT, placeHolderTextPosition, Program.TextScale);
 
             return;
         }

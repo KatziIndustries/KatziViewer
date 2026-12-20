@@ -22,8 +22,7 @@
   
   <ItemGroup>
     <PackageReference Include="KatziDrip" Version="1.1.4" />
-    <!--<PackageReference Include="SmashFramework" Version="3.0.9" /> -->
-    <ProjectReference Include="/media/SDL3/SmashFramework/SmashFramework.csproj" />
+    <PackageReference Include="SmashFramework" Version="3.1.0" />
   </ItemGroup>
 
 </Project>

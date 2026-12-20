@@ -4,6 +4,8 @@ using SmashFramework;
 
 public static class FileDialogHandler
 {
+    public static bool Opened { get; private set; } = false;
+
     public static event EventHandler<string>? OnFileChosen;
 
     private static readonly SDL.DialogFileFilter[] _filters = [
@@ -19,7 +21,11 @@ public static class FileDialogHandler
 
     public static void OpenFile(Window window)
     {
+        if (Opened)
+            return;
+
         SDL.ShowOpenFileDialog(OnDialogFileCallback, 0, window.Handle, _filters, _filters.Length, null, false);
+        Opened = true;
     }
 
     private static void OnDialogFileCallback(nint userdataPtr, nint fileListPtr, int filter)
@@ -28,5 +34,7 @@ public static class FileDialogHandler
 
         if (fileList != null && fileList.Length > 0)
             OnFileChosen?.Invoke(null, fileList[0]);
+
+        Opened = false;
     }
 }

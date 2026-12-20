@@ -5,7 +5,12 @@ using SmashFramework;
 
 internal static class Program
 {
-    private const string VERSION = "2.4.7";
+    private const string VERSION = "2.5.0";
+
+    public static float PADDING => 20 * AspectScale;
+    public static float AspectScale => _window.Width / 1920.0f;
+
+    public static float TextScale => MathF.Round(0.5f * AspectScale, 2);
 
     private const double TARGET_UPDATES_PER_SECOND = 1000.0 / 500.0;
 
@@ -16,6 +21,8 @@ internal static class Program
 
     private static ImageView _imageView = null!;
     private static bool _shouldRerender = false;
+
+    private static Button _fileDialogButton = new(new(20, 20, 60, 60), "", () => { FileDialogHandler.OpenFile(_window); }, () => { return !FileDialogHandler.Opened; });
 
     private static void Main(string[] args)
     {
@@ -145,6 +152,9 @@ internal static class Program
                 }
             }
 
+            if (Button.UpdateButtons())
+                _shouldRerender = true;
+
             if (Tweener.Tick(deltaTime))
                 _shouldRerender = true;
 
@@ -181,7 +191,14 @@ internal static class Program
     private static void Rerender()
     {
         _renderer.Clear(KatziDrip.BaseColor);
+
         _imageView.Render(_renderer, _font);
+
+        {
+            _renderer.RenderButton(_fileDialogButton, _font);
+            //_renderer.RenderString(_font, "", Vector2.Round(new(PADDING)), TextScale);
+        }
+
         _renderer.Present();
     }
 }
