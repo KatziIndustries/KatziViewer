@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using SDL3;
 
 public static class ClipboardHelper
@@ -16,23 +17,30 @@ public static class ClipboardHelper
             return null;
 
         nint data = SDL.GetClipboardData(mime, out nuint size);
-        var io = SDL.IOFromConstMem(data, size);
 
-        Stream stream = SDL.AsStream(io);
-        StreamReader reader = new(stream);
-
-        switch (mime)
+        byte[] bytes;
+        try
         {
-            case "text/uri-list":
-                Uri uri = new(reader.ReadToEnd());
-                stream.Dispose();
-                return new FileStream(uri.AbsolutePath, FileMode.Open);
-
-            case var name when name.StartsWith("image"):
-                return stream;
-
-            default:
-                return null;
+            bytes = new byte[size];
+            Marshal.Copy(data, bytes, 0, (int)size);
         }
+        finally
+        {
+            SDL.Free(data);
+        }
+
+        if (mime == "text/uri-list")
+        {
+            string text = System.Text.Encoding.UTF8.GetString(bytes);
+
+            string? line = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(l => !l.StartsWith('#'));
+
+            if (line == null || !Uri.TryCreate(line, UriKind.Absolute, out Uri? uri) || !uri.IsFile)
+                return null;
+
+            return File.Exists(uri.LocalPath) ? new FileStream(uri.LocalPath, FileMode.Open, FileAccess.Read) : null;
+        }
+
+        return mime.StartsWith("image/") ? new MemoryStream(bytes) : null;
     }
 }

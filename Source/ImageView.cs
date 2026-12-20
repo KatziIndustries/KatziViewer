@@ -1,5 +1,6 @@
 using System.Numerics;
 using Katzi.Drip;
+using SDL3;
 using SmashFramework;
 
 public class ImageView : ITween
@@ -82,28 +83,30 @@ public class ImageView : ITween
             if (!_placeholderTextSize.HasValue)
                 _placeholderTextSize = Vector2.Round(font.MeasureString(PLACEHOLDER_TEXT, 24));
 
-            Vector2 textPosition = Vector2.Round(Size / 2 - _placeholderTextSize.Value / 2);
-            renderer.RenderString(font, 24, PLACEHOLDER_TEXT, textPosition, Color.White);
+            Vector2 placeHolderTextPosition = Vector2.Round(Size / 2 - _placeholderTextSize.Value / 2);
+            renderer.RenderString(font, 24, PLACEHOLDER_TEXT, placeHolderTextPosition, Color.White);
 
             return;
         }
 
-        if (Image != null)
+        float scaleX = Width / (Image.Texture.Width / Zoom);
+        float scaleY = Height / (Image.Texture.Height / Zoom);
+
+        float scale = Math.Min(scaleX, scaleY);
+
+        Vector2 texturePosition = Size / 2 - (Image.Texture.Size / 2 * scale) - CameraPosition;
+        renderer.RenderTexture(Image.Texture, texturePosition, Color.White, scale);
+
+        if (Image.DrawOutline)
         {
-            float scaleX = Width / (Image.Texture.Width / Zoom);
-            float scaleY = Height / (Image.Texture.Height / Zoom);
-
-            float scale = Math.Min(scaleX, scaleY);
-
-            Vector2 texturePosition = Size / 2 - (Image.Texture.Size / 2 * scale) - CameraPosition;
-            renderer.RenderTexture(Image.Texture, texturePosition, Color.White, scale);
-
-            if (Image.DrawOutline)
-            {
-                Rectangle rectangle = new(texturePosition, Image.Texture.Size * scale);
-                renderer.RenderRectangle(rectangle, KatziDrip.PrimaryAccentColor);
-            }
+            Rectangle rectangle = new(texturePosition, Image.Texture.Size * scale);
+            renderer.RenderRectangle(rectangle, KatziDrip.PrimaryAccentColor);
         }
+
+        //Vector2 textPosition = Vector2.Round(texturePosition + new Vector2(Image.Texture.Width * scale, 0));
+
+        //renderer.RenderString(font, (int)(24 * scale), $"Width  {Image.Texture.Width}", textPosition + new Vector2(10, 0) * scale, Color.White);
+        //renderer.RenderString(font, (int)(24 * scale), $"Height  {Image.Texture.Height}", textPosition + new Vector2(10, 30) * scale, Color.White);
     }
 
     public void SetCameraPositionImmediate(Vector2 position)

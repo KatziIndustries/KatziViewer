@@ -5,7 +5,7 @@ using SmashFramework;
 
 internal static class Program
 {
-    private const string VERSION = "2.4.6";
+    private const string VERSION = "2.4.7";
 
     private const double TARGET_UPDATES_PER_SECOND = 1000.0 / 500.0;
 
@@ -52,6 +52,11 @@ internal static class Program
             LoadImage(new FileStream(filePath, FileMode.Open));
 
         ulong lastTime = Smash.PerformanceCounter;
+
+        FileDialogHandler.OnFileChosen += (sender, file) =>
+        {
+            LoadImage(new FileStream(file, FileMode.Open));
+        };
 
         Rerender();
 
@@ -129,12 +134,15 @@ internal static class Program
                 dragStartPos = null;
             }
 
-            if (Input.IsKeyDown(Keycode.LeftCtrl) && Input.IsKeyPressed(Keycode.V))
+            if (Input.IsKeyDown(Keycode.LeftCtrl))
             {
-                Stream? stream = ClipboardHelper.GetImageStream();
+                if (Input.IsKeyPressed(Keycode.V))
+                {
+                    Stream? stream = ClipboardHelper.GetImageStream();
 
-                if (stream != null)
-                    LoadImage(stream);
+                    if (stream != null)
+                        LoadImage(stream);
+                }
             }
 
             if (Tweener.Tick(deltaTime))

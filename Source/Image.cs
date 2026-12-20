@@ -1,3 +1,4 @@
+using SDL3;
 using SmashFramework;
 
 public class Image(Texture2D texture, bool drawOutline) : IDisposable
