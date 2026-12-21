@@ -5,7 +5,7 @@ using SmashFramework;
 
 internal static class Program
 {
-    private const string VERSION = "2.5.0";
+    private const string VERSION = "2.5.1";
 
     public static float PADDING => 20 * AspectScale;
     public static float AspectScale => _window.Width / 1920.0f;
