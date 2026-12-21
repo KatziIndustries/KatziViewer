@@ -22,7 +22,7 @@ internal static class Program
     private static ImageView _imageView = null!;
     private static bool _shouldRerender = false;
 
-    private static Button _fileDialogButton = new(new(20, 20, 60, 60), "", () => { FileDialogHandler.OpenFile(_window); }, () => { return !FileDialogHandler.Opened; });
+    private static Button _fileDialogButton = new(new(20, 20, 50, 50), "", () => { FileDialogHandler.OpenFile(_window); }, () => { return !FileDialogHandler.Opened; });
 
     private static void Main(string[] args)
     {

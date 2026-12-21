@@ -9,13 +9,15 @@ public static class FileDialogHandler
     public static event EventHandler<string>? OnFileChosen;
 
     private static readonly SDL.DialogFileFilter[] _filters = [
-        new("All supported", "webp;png;jpg;jpeg;gif;avif;bmp;ppm;pgm;pbm;pnm"),
+        new("All supported", "webp;png;jpg;jpeg;gif;avif;bmp;ppm;pgm;pbm;pnm;tiff;qoi"),
         new("WebP", "webp"),
         new("PNG", "png"),
         new("JPEG", "jpg;jpeg"),
         new("GIF", "gif"),
         new("AV1", "avif"),
         new("BMP", "bmp"),
+        new("TIFF", "tiff"),
+        new("QOI", "qoi"),
         new("Netpbm", "ppm;pgm;pbm;pnm"),
     ];
 
