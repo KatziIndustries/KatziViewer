@@ -7,10 +7,10 @@ internal static class Program
 {
     private const string VERSION = "2.5.1";
 
-    public static float PADDING => 20 * AspectScale;
+    public static float PADDING => 30 * AspectScale;
     public static float AspectScale => _window.Width / 1920.0f;
 
-    public static float TextScale => MathF.Round(0.5f * AspectScale, 2);
+    public static float TextScale => MathF.Round(AspectScale * 2, 2);
 
     private const double TARGET_UPDATES_PER_SECOND = 1000.0 / 500.0;
 
@@ -38,7 +38,7 @@ internal static class Program
         if (args.Length > 0)
             filePath = args[0];
 
-        Smash.Init(Addons.Text);
+        Smash.Init(Subsystem.Text);
         KatziDrip.Load(KatziDrip.DefaultThemeName);
 
         Vector2? dragStartPos = null;

@@ -82,7 +82,7 @@ public class ImageView : ITween
             Vector2 placeHolderTextSize = Vector2.Round(font.MeasureString(PLACEHOLDER_TEXT, Program.TextScale));
 
             Vector2 placeHolderTextPosition = Vector2.Round(Size / 2 - placeHolderTextSize / 2);
-            renderer.RenderString(font, PLACEHOLDER_TEXT, placeHolderTextPosition, Program.TextScale);
+            renderer.RenderString(font, PLACEHOLDER_TEXT, placeHolderTextPosition, Color.White, Program.TextScale);
 
             return;
         }

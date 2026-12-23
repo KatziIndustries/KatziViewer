@@ -8,8 +8,8 @@ public class Button
 
     private readonly Rectangle _baseRectangle;
 
-    public Rectangle Rectangle => new((_baseRectangle.Position + new Vector2(10)) * Program.AspectScale,
-                                      (_baseRectangle.Size + new Vector2(20)) * Program.AspectScale);
+    public Rectangle Rectangle => new(_baseRectangle.Position * Program.AspectScale + new Vector2(Program.PADDING),
+                                      _baseRectangle.Size * Program.AspectScale + new Vector2(Program.PADDING));
     public Action OnClick;
     public Func<bool>? ActiveCondition;
 
