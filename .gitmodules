@@ -1,0 +1,3 @@
+[submodule "External/SmashFramework"]
+	path = External/SmashFramework
+	url = git@github.com:AaronoLW/SmashFramework

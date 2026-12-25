@@ -11,7 +11,7 @@ public static class AssetLoader
             using Stream embeddedStream = assembly.GetManifestResourceStream(name)!;
 
             if (name.EndsWith(".ttf"))
-                AssetManager.LoadFont("Font", embeddedStream, renderer);
+                AssetManager.LoadFont("Font", embeddedStream, renderer, Program.BASE_POINT_SIZE * Program.AspectScale);
 
             if (name.EndsWith(".webp"))
                 AssetManager.LoadTexture("KatziLoad", embeddedStream, renderer);

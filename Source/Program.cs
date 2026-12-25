@@ -5,12 +5,14 @@ using SmashFramework;
 
 internal static class Program
 {
+    public const int BASE_POINT_SIZE = 60;
+
     private const string VERSION = "2.5.1";
 
     public static float PADDING => 30 * AspectScale;
     public static float AspectScale => _window.Width / 1920.0f;
 
-    public static float TextScale => MathF.Round(AspectScale * 2, 2);
+    public static float TextScale => 1;
 
     private const double TARGET_UPDATES_PER_SECOND = 1000.0 / 500.0;
 
@@ -92,7 +94,10 @@ internal static class Program
 
                     case WindowEvent windowEvent:
                         if (windowEvent.Type == EventType.WindowResized)
+                        {
                             _imageView.Size = _window.Size;
+                            _font.PointSize = BASE_POINT_SIZE * AspectScale;
+                        }
 
                         if (windowEvent.Type == EventType.WindowExposed)
                             _shouldRerender = true;
